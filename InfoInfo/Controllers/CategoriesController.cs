@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using InfoInfo.Models;
 using InfoInfo.Data;
+using Microsoft.AspNetCore.Authorization;
 
 namespace InfoInfo.Controllers
 {
+  [Authorize(Roles = "admin, author")]
   public class CategoriesController : Controller
   {
     private readonly ApplicationDbContext _context;
@@ -20,7 +22,8 @@ namespace InfoInfo.Controllers
     {
       return View(await _context.Categories
 				.AsNoTracking()
-        .ToListAsync());
+				.OrderBy(c => c.Name)
+				.ToListAsync());
     }
 
     // GET: CATEGORIES/Details/5
@@ -43,15 +46,15 @@ namespace InfoInfo.Controllers
     }
 
     // GET: CATEGORIES/Create
+    [Authorize(Roles = "admin")]
     public IActionResult Create()
     {
       return View(new Category());
     }
 
-    // POST: CATEGORIES/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
+		// POST: CATEGORIES/Create
+		[Authorize(Roles = "admin")]
+		[HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind
       ("Name,Description,Icon,Active,Display")] Category category)
@@ -78,8 +81,9 @@ namespace InfoInfo.Controllers
 			return RedirectToAction(nameof(Index));
 		}
 
-    // GET: CATEGORIES/Edit/5
-    public async Task<IActionResult> Edit(int? id)
+		// GET: CATEGORIES/Edit/5
+		[Authorize(Roles = "admin")]
+		public async Task<IActionResult> Edit(int? id)
     {
       if (id == null)
       {
@@ -94,10 +98,11 @@ namespace InfoInfo.Controllers
       return View(category);
     }
 
-    // POST: CATEGORIES/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
+		// POST: CATEGORIES/Edit/5
+		// To protect from overposting attacks, enable the specific properties you want to bind to.
+		// For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+		[Authorize(Roles = "admin")]
+		[HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
       int id, [Bind("CategoryId,Name,Description,Icon,Active,Display")] Category category)
@@ -145,6 +150,7 @@ namespace InfoInfo.Controllers
 
 
 		// GET: CATEGORIES/Delete/5
+		[Authorize(Roles = "admin")]
 		public async Task<IActionResult> Delete(int? id)
     {
       if (id == null)
@@ -163,8 +169,9 @@ namespace InfoInfo.Controllers
       return View(category);
     }
 
-    // POST: CATEGORIES/Delete/5
-    [HttpPost, ActionName("Delete")]
+		// POST: CATEGORIES/Delete/5
+		[Authorize(Roles = "admin")]
+		[HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {

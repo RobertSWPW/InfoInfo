@@ -7,7 +7,7 @@
 <h1 class="text-primary">Szczegóły kategorii </h1>
 
 <div>
-	<h4 class="text-success">@Model.Name</h4>
+	<h2 class="h4 text-success">@Model.Name</h2>
 	<hr />
 	<dl class="row">
 		<dt class="col-sm-2">
@@ -26,24 +26,29 @@
 			@Html.DisplayNameFor(model => model.Icon)
 		</dt>
 		<dd class="col-sm-10">
-			<i class="bi-@Model.Icon" aria-hidden="true" style="font-size:2rem;"></i><br />
+			<i class="bi-@Model.Icon fs-2" aria-hidden="true"></i><br />
 			@Html.DisplayFor(model => model.Icon)
 		</dd>
 		<dt class="col-sm-2">
 			@Html.DisplayNameFor(model => model.Active)
 		</dt>
 		<dd class="col-sm-10">
-			@Html.DisplayFor(model => model.Active)
+			@(Model.Active ? "Tak" : "Nie")
 		</dd>
 		<dt class="col-sm-2">
 			@Html.DisplayNameFor(model => model.Display)
 		</dt>
 		<dd class="col-sm-10">
-			@Html.DisplayFor(model => model.Display)
+			@(Model.Display ? "Tak" : "Nie")
 		</dd>
 	</dl>
 </div>
-<div>
-	<a asp-action="Edit" asp-route-id="@Model?.CategoryId" class="btn btn-warning">Edycja</a>
+<div class="d-flex flex-wrap gap-2">
+	@if (User.IsInRole("admin"))
+	{
+		<a asp-action="Edit" asp-route-id="@Model.CategoryId" class="btn btn-warning">
+			<i class="bi bi-pen-fill me-2" aria-hidden="true"></i>Edytuj
+		</a>
+	}
 	<a asp-action="Index" class="btn btn-light">Powrót do listy</a>
 </div>
