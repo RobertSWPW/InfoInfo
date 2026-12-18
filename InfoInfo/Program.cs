@@ -1,5 +1,6 @@
 using InfoInfo.Data;
 using InfoInfo.Extensions;
+using InfoInfo.Infrastructure;
 using InfoInfo.Models;	
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -17,11 +18,13 @@ namespace InfoInfo
 			builder.Services.AddDbContext<ApplicationDbContext>(options =>
 					options.UseSqlServer(connectionString));
 			builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-
+			builder.Services.AddScoped<ImageFileUpload>();
 			builder.Services.AddDefaultIdentity<AppUser>(options => options.SignIn.RequireConfirmedAccount = true)
 					.AddRoles<IdentityRole>()	
 					.AddEntityFrameworkStores<ApplicationDbContext>();
 			builder.Services.AddControllersWithViews();
+
+			builder.Services.AddSingleton<HtmlContentService>();
 
 			var app = builder.Build();
 			await app.SeedData();
@@ -39,8 +42,10 @@ namespace InfoInfo
 			}
 
 			app.UseHttpsRedirection();
+			app.UseStaticFiles();
 			app.UseRouting();
 
+			app.UseAuthentication();
 			app.UseAuthorization();
 
 			app.MapStaticAssets();

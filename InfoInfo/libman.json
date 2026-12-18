@@ -1,0 +1,35 @@
+{
+  "version": "3.0",
+  "defaultProvider": "unpkg",
+  "libraries": [
+    {
+      "library": "jodit@4.21.1",
+      "destination": "wwwroot/lib/jodit/",
+      "files": [
+        "LICENSE.txt",
+        "es2021/jodit.fat.min.js",
+        "es2021/jodit.min.css"
+      ]
+    }
+  ,
+{
+  "provider": "unpkg",
+  "library": "jodit@4.21.1",
+  "destination": "wwwroot/lib/jodit/",
+  "files": [
+    "es2021/jodit.min.js"
+  ]
+}
+,
+{
+  "provider": "unpkg",
+  "library": "jodit@4.21.1",
+  "destination": "wwwroot/lib/jodit/",
+  "files": [
+    "es2021/jodit.min.css",
+    "es2021/jodit.min.js",
+    "LICENSE.txt"
+  ]
+}
+]
+}

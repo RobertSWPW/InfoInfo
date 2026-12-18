@@ -1,7 +1,9 @@
+@using System.Globalization
 @using InfoInfo.Infrastructure
 @model InfoInfo.Models.ViewModels.TextWithOpinions
 
 @{
+  var pl = CultureInfo.GetCultureInfo("pl-PL");
   var text = Model.SelectedText;
   var author = text.Author;
   bool canEdit = ViewData["CanEdit"] is true;
@@ -25,69 +27,106 @@
     </p>
   }
 
-  <div class="row g-4">
+  <div class="row g-4 gy-3">
     <!-- Informacje o artykule -->
-    <aside class="col-12 col-lg-3" aria-labelledby="text-info-heading">
-      <h2 id="text-info-heading" class="h5">Informacje o tekście</h2>
+    <aside class="col-12 col-lg-3" aria-labelledby="text-info-heading"
+           style="overflow-wrap: anywhere">
+      <h2 id="text-info-heading" class="visually-hidden">Informacje o tekście</h2>
 
       @if (author is not null && !string.IsNullOrWhiteSpace(author.Photo))
       {
         <img src="@Url.Content($"~/photo/mini/{author.Photo}")"
-             class="img-fluid rounded-circle mb-3" width="150" alt="" />
+             class="d-none d-lg-block rounded-circle mx-auto mb-3"
+             width="144" height="144" style="object-fit: cover" alt="" />
       }
 
-      <dl>
-        <dt>Autor</dt>
-        <dd>@(author?.FullName ?? "Brak autora")</dd>
-
-        <dt>Kategoria</dt>
-        <dd>@(text.Category?.Name ?? "Brak kategorii")</dd>
-
-        <dt>Data dodania</dt>
-        <dd>@text.AddedDate.ToString("dd.MM.yyyy")</dd>
-
-        <dt>Szacunkowy czas czytania</dt>
-        <dd>
-          @if (Model.ReadingTime > 0)
-          {
-            <span>Ok. @Model.ReadingTime min</span>
-          }
-          else
-          {
-            <span>Brak danych</span>
-          }
-        </dd>
-        <dt>Komentarze</dt>
-        <dd>@Model.CommentsCount @Model.Description</dd>
-        <dt>Średnia ocena</dt>
-        <dd>
-          @if (Model.RatingsCount > 0)
-          {
-            <div>@Model.AverageRating.ToString("0.00") / 5</div>
-            <div class="small">Liczba ocen: @Model.RatingsCount</div>
-          }
-          else
-          {
-            <span>Brak ocen</span>
-          }
-        </dd>
-
-
-      </dl>
-
-      @if (keywords.Length > 0)
-      {
-        <h3 class="h6">Słowa kluczowe</h3>
-        <ul class="list-unstyled d-flex flex-wrap gap-2">
-          @foreach (var keyword in keywords)
-          {
-            <li>
-              <a asp-action="Index" asp-route-Klucz="@keyword"
-                 asp-route-PageNumber="1">@keyword</a>
-            </li>
-          }
-        </ul>
-      }
+      <div class="row gx-2 gy-1 small">
+        <div class="col-6 col-lg-12">
+          <dl class="d-grid gap-1 mb-0">
+            <div class="d-flex align-items-baseline gap-1">
+              <dt class="fw-normal" title="Autor">
+                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                <span class="visually-hidden">Autor</span>
+              </dt>
+              <dd class="mb-0"><strong class="text-success">@(author?.FullName ?? "Brak autora")</strong></dd>
+            </div>
+            <div class="d-flex align-items-baseline gap-1">
+              <dt class="fw-normal" title="Data dodania">
+                <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                <span class="visually-hidden">Data dodania</span>
+              </dt>
+              <dd class="mb-0">
+                <time datetime="@text.AddedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
+                  <span class="d-lg-none">@text.AddedDate.ToString("dd.MM.yyyy", pl)</span>
+                  <span class="d-none d-lg-inline">@text.AddedDate.ToString("d MMMM yyyy", pl)</span>
+                </time>
+              </dd>
+            </div>
+            <div class="d-flex align-items-baseline gap-1">
+              <dt class="fw-normal" title="Kategoria">
+                <i class="bi bi-folder2-open" aria-hidden="true"></i>
+                <span class="visually-hidden">Kategoria</span>
+              </dt>
+              <dd class="mb-0">@(text.Category?.Name ?? "Brak kategorii")</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="col-6 col-lg-12">
+          <dl class="d-grid gap-1 mb-0">
+            <div class="d-flex align-items-baseline gap-1">
+              <dt class="fw-normal" title="Szacunkowy czas czytania">
+                <i class="bi bi-smartwatch" aria-hidden="true"></i>
+                <span class="visually-hidden">Szacunkowy czas czytania</span>
+              </dt>
+              <dd class="mb-0">@(Model.ReadingTime > 0 ? $"ok. {Model.ReadingTime} min" : "Brak danych")</dd>
+            </div>
+            <div class="d-flex align-items-baseline gap-1">
+              <dt class="fw-normal" title="Komentarze">
+                <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+                <span class="visually-hidden">Komentarze</span>
+              </dt>
+              <dd class="mb-0">@Model.CommentsCount @Model.Description</dd>
+            </div>
+            <div class="d-flex align-items-baseline gap-1">
+              <dt class="fw-normal" title="Średnia ocena">
+                <i class="bi bi-trophy" aria-hidden="true"></i>
+                <span class="visually-hidden">Średnia ocena</span>
+              </dt>
+              <dd class="mb-0">
+                @if (Model.RatingsCount > 0)
+                {
+                  <span>@Model.AverageRating.ToString("0.##", pl)/5</span>
+                  <span>(@Model.RatingsCount @Variety.Phrase("ocena", "oceny", "ocen", Model.RatingsCount))</span>
+                  <span class="d-none d-lg-block" aria-hidden="true">
+                    <star-rating rating-avg="@Model.AverageRating"
+                                 rating-count="@Model.RatingsCount"></star-rating>
+                  </span>
+                }
+                else
+                {
+                  <span>Brak ocen</span>
+                }
+              </dd>
+            </div>
+          </dl>
+        </div>
+        @if (keywords.Length > 0)
+        {
+          <div class="col-12 mt-2">
+            <h3 class="visually-hidden">Słowa kluczowe</h3>
+            <ul class="list-unstyled d-flex flex-wrap gap-1 mb-0">
+              @foreach (var keyword in keywords)
+              {
+                <li class="mw-100">
+                  <a asp-action="Index" asp-route-Klucz="@keyword"
+                     asp-route-PageNumber="1"
+                     class="badge bg-primary text-white text-wrap text-start py-2">@keyword</a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
     </aside>
 
     <!-- Treść artykułu -->
@@ -101,7 +140,10 @@
       <p class="lead">@text.Summary</p>
       <hr />
 
-      <div class="article-content">@text.Content</div>
+      <div class="article-content" role="region"
+           aria-label="Treść artykułu" tabindex="0">
+        @Html.Raw(text.Content)
+      </div>
     </div>
   </div>
 </article>
@@ -112,25 +154,35 @@
       <a asp-action="Index" class="btn btn-outline-primary">Lista tekstów</a>
       @if (canEdit)
       {
+        <a asp-action="Edit" asp-route-id="@text.TextId"
+           class="btn btn-outline-secondary">Edytuj tekst</a>
         <a asp-action="MyTexts" class="btn btn-outline-secondary">Moje teksty</a>
       }
     </nav>
+
+    <!-- Opinie o artykule -->
     <section id="comments" aria-labelledby="comments-heading">
       <h2 id="comments-heading">Opinie o tekście</h2>
+
       @if (!isAuthenticated)
       {
-        <p class="alert alert-info">Zaloguj się, aby przeglądać komentarze.</p>
+        <p class="alert alert-info">
+          Zaloguj się, aby przeglądać komentarze.
+        </p>
       }
       else
       {
         <h3 class="h5">Dodane komentarze</h3>
-        @if (!text.Opinions.Any())
+
+        if (!text.Opinions.Any())
         {
           <p>Nie dodano jeszcze żadnego komentarza.</p>
         }
         else
         {
-          @foreach (var opinion in text.Opinions)
+          foreach (var opinion in text.Opinions
+              .OrderByDescending(o => o.AddedDate)
+              .ThenByDescending(o => o.OpinionId))
           {
             var opinionAuthor = opinion.Author;
 
@@ -151,24 +203,15 @@
                     Dodano: @opinion.AddedDate.ToString("dd.MM.yyyy HH:mm")
                   </p>
                   <p class="mb-2">
-                    <span aria-hidden="true">
-                      <star-rating rating-avg="@Model.AverageRating"
-                                   rating-count="@Model.RatingsCount"></star-rating>
-                    </span>
-
                     Ocena: @(opinion.Rating?.GetDisplayName() ?? "Nie oceniono")
                   </p>
-
                   <p class="opinion-comment mb-0">@opinion.Comment</p>
                 </div>
               </div>
             </article>
-
           }
         }
       }
     </section>
-
-
   </div>
 </div>
